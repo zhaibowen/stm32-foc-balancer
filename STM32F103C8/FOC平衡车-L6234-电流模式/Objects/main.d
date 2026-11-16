@@ -28,6 +28,7 @@
 .\objects\main.o: .\lib\inc\stm32f10x_usart.h
 .\objects\main.o: .\lib\inc\stm32f10x_wwdg.h
 .\objects\main.o: .\lib\inc\misc.h
+.\objects\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\string.h
 .\objects\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
 .\objects\main.o: .\Hardware\usart.h
 .\objects\main.o: D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdio.h

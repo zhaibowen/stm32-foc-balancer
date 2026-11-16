@@ -105,14 +105,14 @@ void setPhaseVoltage(Motor* Motorx, float Uq, float angle_el) {
 }
 
 //通过Ia,Ib,Ic计算Iq,Id(目前仅输出Iq)
-float cal_Iq_Id(float current_a,float current_b,float angle_el) {
-  float I_alpha=current_a;
-  float I_beta = _1_SQRT3 * current_a + _2_SQRT3 * current_b;
+void cal_Iq_Id(CurrentSensor* CS,float angle_el) {
+  float I_alpha=CS->ia;
+  float I_beta = _1_SQRT3 * CS->ia + _2_SQRT3 * CS->ib;
 
   float ct = _cos(angle_el);
   float st = _sin(angle_el);
-  float I_q = I_beta * ct - I_alpha * st;
-  return I_q;
+  CS->id = I_alpha * ct + I_beta * st;
+  CS->iq = I_beta * ct - I_alpha * st;
 }
 
 int alignSensor(Motor* Motorx, ENCODER_TypeDef* Encoderx) {

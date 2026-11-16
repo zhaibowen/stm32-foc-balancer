@@ -14,6 +14,7 @@ typedef struct
 	long  angle_data_prev;          //获取角度用
 	float angle_vel_prev;           //获取速度用
 	float full_rotation_offset;     //角度累加
+	uint32_t timestamp_prev;  //速度计时，用于计算速度
 	I2C_TypeDef* i2c;  // i2c通道s
 } ENCODER_TypeDef;
 

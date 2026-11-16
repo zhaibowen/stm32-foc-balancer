@@ -15,14 +15,16 @@
 #include "MPU6050.h"
 #include "NRF24L01.h"
 
-float max_vel = 0.3; // m/s
-float max_steering = 0.75; // rad/s
+float max_vel = 0.75; // m/s
+float max_steering = 1.0; // rad/s
 float voltage_supply = 8; // V
 float voltage_limit = 2; // V
 float pole_pairs = 7;
 float i2c_freq = 400000; // Hz
-float Kp = 1;
-float Ki = 0;
+float Kp = 0.15;
+float Ki = 0.01;
+float alpha_vel = 0.7;
+float alpha_Iq = 0.7;
 
 uint8_t rxBuf[33] = {0};
 uint8_t txBuf[33] = {0};
@@ -33,11 +35,14 @@ float target_vel = 0;
 float target_steering = 0;
 float time_interval;
 uint32_t tim4_timestamp_prev = 0;
+uint32_t tim4_timestamp_prev2 = 0;
 float tim4_time_interval = 0;
 float tim4_time_interval2 = 0;
 float shaft_angle_M1, shaft_angle_M2;
 float shaft_velocity_M1, shaft_velocity_M2;
 float vq1, vd1, vq2, vd2;
+uint8_t debug_mode = 1;
+uint8_t oled_knt[6] = {0};
 
 MPU6050_TypeDef MPU;
 LowPassFilter LPF_M1_vel, LPF_M2_vel;
@@ -47,11 +52,6 @@ Motor Motor1, Motor2;
 ENCODER_TypeDef Encoder1, Encoder2;
 CurrentSensor CS1, CS2;
 PIController PI1q, PI1d, PI2q, PI2d;
-
-uint8_t oled_flag[6] = {0};
-float* oled_num[8] = {&time_interval, &shaft_angle_M1, &target_vel, &action[0], &MPU.pitch, &shaft_angle_M2, &target_steering, &action[1]};
-uint8_t oled_knt[6] = {0};
-
 
 void control_pad_receive(float* target_vel, float* target_steering);
 void control_pad_send(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8);
@@ -82,12 +82,12 @@ int main(void) {
 	PI_Init(&PI2q, Kp, Ki, voltage_limit);
 	PI_Init(&PI2d, Kp, Ki, voltage_limit);
     
-	LowPassFilter_init(&LPF_M1_vel, 0.4);
-	LowPassFilter_init(&LPF_M2_vel, 0.4);
-	LowPassFilter_init(&LPF_Iq1, 0.1);
-	LowPassFilter_init(&LPF_Iq2, 0.1);
-	LowPassFilter_init(&LPF_Id1, 0.1);
-	LowPassFilter_init(&LPF_Id2, 0.1);
+	LowPassFilter_init(&LPF_M1_vel, alpha_vel);
+	LowPassFilter_init(&LPF_M2_vel, alpha_vel);
+	LowPassFilter_init(&LPF_Iq1, alpha_Iq);
+	LowPassFilter_init(&LPF_Iq2, alpha_Iq);
+	LowPassFilter_init(&LPF_Id1, alpha_Iq);
+	LowPassFilter_init(&LPF_Id2, alpha_Iq);
 
 	Motor_enable(&Motor1);
 	Motor_enable(&Motor2);
@@ -115,8 +115,7 @@ int main(void) {
         delay_ms(100);
     }
 
-	TIM4_1kHz_Init();
-    MPU.timestamp_prev = 0;
+	// TIM4_1kHz_Init();
     Encoder1.timestamp_prev = 0;
     Encoder2.timestamp_prev = 0;
 	uint32_t timestamp_prev = 0;
@@ -124,6 +123,11 @@ int main(void) {
     while(1) {
         time_interval = get_time_interval(&timestamp_prev);
 		MPU6050_Update(&MPU);		//获取MPU6050的数据
+        complementary_filtering(&MPU, time_interval); // 获取roll, pitch, yaw
+        if (target_vel > 0) {
+            MPU.pitch += 0.01; // 倾角补偿
+        }
+        gravity_projection(&MPU); // 获取重力分量投影
 
         raw_obs[0] = MPU.GyroX;
         raw_obs[1] = MPU.GyroY;
@@ -138,36 +142,27 @@ int main(void) {
         raw_obs[10] = target_vel;
         raw_obs[11] = target_steering;
         model_forward(raw_obs, action);
-        target_current[0] = action[0] * 2;
+
+        // action[0] = _constrain(action[0], -1, 1);
+        // action[1] = _constrain(action[1], -1, 1);
+
+        // if (fabs(action[0]) < 0.05) action[0] = 0;
+        // if (fabs(action[1]) < 0.05) action[1] = 0;
+
+        target_current[0] = -action[0] * 2;
         target_current[1] = action[1] * 2;
 
-        target_current[0] = 0.5;
-        target_current[1] = 0.5;
-
-        control_pad_receive(&target_vel, &target_steering);
-        // commander_run(&calibration);
-        pknt++;
-        if (pknt > 100) {
-            // control_pad_send(*oled_num[0], *oled_num[1], *oled_num[2], *oled_num[3], *oled_num[4], *oled_num[5], *oled_num[6], *oled_num[7]);
-            control_pad_send(time_interval, 0, CS1.ia, target_current[0], MPU.pitch, 0, CS1.ib, target_current[1]);
-            // printf("%.5f, %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f\r\n", time_interval, 
-            //     MPU.AccX, MPU.AccY, MPU.AccZ, MPU.GyroX, MPU.GyroY, MPU.GyroZ, MPU.GravX, MPU.GravY, MPU.GravZ, MPU.roll, MPU.pitch, MPU.yaw, MPU.gyroXoffset, MPU.gyroYoffset, MPU.gyroZoffset);
-            // printf("%.5f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f,   %.4f, %.4f,   %.4f, %.4f\r\n", time_interval, 
-            //     action[0], action[1], raw_obs[0], raw_obs[1], raw_obs[2], raw_obs[3], raw_obs[4], raw_obs[5], raw_obs[6], raw_obs[7], raw_obs[8],
-            //     raw_obs[9], raw_obs[10], raw_obs[11]);
-            pknt = 0;
+        // 右轮静摩擦力大，总是左轮先启动，所以在启动时，直接给右轮一个补偿
+        if ((target_vel > 0 && shaft_velocity_M2 > -5) || (target_vel < 0 && shaft_velocity_M2 < 5)) {
+            target_current[1] *= 3;
         }
-    }
-}
 
+        // target_current[0] = MPU.pitch>0?-0.5:0.5;
+        // target_current[1] = MPU.pitch>0?0.5:-0.5;
 
-void TIM4_IRQHandler(void)
-{
-	if(TIM_GetITStatus(TIM4,TIM_IT_Update)==SET)
-	{
-	    TIM_ClearITPendingBit(TIM4,TIM_IT_Update);
-        tim4_time_interval = get_time_interval(&tim4_timestamp_prev);
-        
+        // target_current[0] = 0;
+        // target_current[1] = 0;
+
 		shaft_angle_M1 = getAngle(&Encoder1);
 		shaft_angle_M2 = getAngle(&Encoder2);
         
@@ -184,26 +179,61 @@ void TIM4_IRQHandler(void)
 		cal_Iq_Id(&CS2, cos_angle_M2, sin_angle_M2);
     	CS1.Iq = getLowPassFilter(&LPF_Iq1, CS1.Iq);
     	CS2.Iq = getLowPassFilter(&LPF_Iq2, CS2.Iq);
-    	CS1.Id = getLowPassFilter(&LPF_Id1, CS1.Id);
+        CS1.Id = getLowPassFilter(&LPF_Id1, CS1.Id);
     	CS2.Id = getLowPassFilter(&LPF_Id2, CS2.Id);
         
-		vq1 = getPI(&PI1q, target_current[0] - CS1.Iq);
-		vd1 = getPI(&PI1d,                   - CS1.Id);
-		vq2 = getPI(&PI2q, target_current[1] - CS2.Iq);
-		vd2 = getPI(&PI2d,                   - CS2.Id);
-        vd1 = 0;
-        vd2 = 0;
+        // 方向是反的
+		vq1 = getPI(&PI1q, target_current[0] + CS1.Iq);
+		vd1 = getPI(&PI1d,                   + CS1.Id);
+		vq2 = getPI(&PI2q, target_current[1] + CS2.Iq);
+		vd2 = getPI(&PI2d,                   + CS2.Id);
 
-  		setPhaseVoltage(&Motor1, vq1, vd1, cos_angle_M1, sin_angle_M1);
-  		setPhaseVoltage(&Motor2, vq2, vd2, cos_angle_M2, sin_angle_M2);
+        setPhaseVoltage(&Motor1, vq1, vd1, cos_angle_M1, sin_angle_M1);
+        setPhaseVoltage(&Motor2, vq2, vd2, cos_angle_M2, sin_angle_M2);
         
 		shaft_velocity_M1 = getVelocity(&Encoder1, shaft_angle_M1);
 		shaft_velocity_M2 = -getVelocity(&Encoder2, shaft_angle_M2);
     	shaft_velocity_M1 = getLowPassFilter(&LPF_M1_vel, shaft_velocity_M1);
     	shaft_velocity_M2 = getLowPassFilter(&LPF_M2_vel, shaft_velocity_M2);
-        tim4_time_interval2 = get_time_interval(&tim4_timestamp_prev);
-	}
+
+        if (fabs(shaft_velocity_M1) > 40 || fabs(shaft_velocity_M2) > 40) {
+            setPhaseVoltage(&Motor1, 0, 0, 0, 0);
+            setPhaseVoltage(&Motor2, 0, 0, 0, 0);
+            return 0;
+        }
+
+        control_pad_receive(&target_vel, &target_steering);
+        // commander_run(&calibration);
+        if (debug_mode) {
+            pknt++;
+            if (pknt > 100) {
+                control_pad_send(time_interval, target_current[0], raw_obs[6], target_vel, MPU.pitch*57.2958, target_current[1], raw_obs[7], target_steering);
+                // printf("%.5f, %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f\r\n", time_interval, 
+                //     MPU.AccX, MPU.AccY, MPU.AccZ, MPU.GyroX, MPU.GyroY, MPU.GyroZ, MPU.GravX, MPU.GravY, MPU.GravZ, MPU.roll, MPU.pitch, MPU.yaw, MPU.gyroXoffset, MPU.gyroYoffset, MPU.gyroZoffset);
+                // printf("%.5f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f, %.4f,   %.4f, %.4f,   %.4f, %.4f,   %.4f, %.4f,   %.4f, %.4f, %.4f\r\n", time_interval, 
+                //     action[0], action[1], raw_obs[0], raw_obs[1], raw_obs[2], raw_obs[3], raw_obs[4], raw_obs[5], raw_obs[6], raw_obs[7], raw_obs[8],
+                //     raw_obs[9], raw_obs[10], raw_obs[11], MPU.roll, MPU.pitch, MPU.yaw);
+                pknt = 0;
+            }
+        }
+    }
 }
+
+// 放在定时器里电机会震荡，是由于只设置Kp,没有Ki，电机需要克服静摩擦力导致的
+// 电流环加入Id会出问题，是由于error的加减号搞反导致的
+// 用MLP输出target_current，出现电机振荡，是因为Kp设置过大了
+// MPU测量误差较大，放到定时器计算又太慢，只能整体搬到主函数
+// void TIM4_IRQHandler(void)
+// {
+// 	if(TIM_GetITStatus(TIM4,TIM_IT_Update)==SET)
+// 	{
+// 	    TIM_ClearITPendingBit(TIM4,TIM_IT_Update);
+//         tim4_time_interval = get_time_interval(&tim4_timestamp_prev);
+//         tim4_time_interval2 = get_time_interval(&tim4_timestamp_prev2);
+
+//         tim4_time_interval2 = get_time_interval(&tim4_timestamp_prev2);
+// 	}
+// }
 
 void control_pad_receive(float* target_vel, float* target_steering) {
 	uint16_t X, Y;
@@ -211,31 +241,25 @@ void control_pad_receive(float* target_vel, float* target_steering) {
 		NRF24L01_GetRxBuf(rxBuf);
 		X = rxBuf[1] * 256 + rxBuf[0];
 		Y = rxBuf[3] * 256 + rxBuf[2];
-		if (Y < 2150 && Y > 1950) Y = 2048;
-        if (X < 2150 && X > 1950) X = 2048;
+		if (Y < 2500 && Y > 1500) Y = 2048;
+		if (Y != 2048) { // 在前进过程中，忽略微小的转向
+			if (X < 2500 && X > 1500) X = 2048;
+		}
+		// if (Y < 2150 && Y > 1950) Y = 2048;
+        // if (X < 2150 && X > 1950) X = 2048;
 		*target_vel = -(Y - 2048) / 2048.0 * max_vel;
 		*target_steering = -(X - 2048) / 2048.0 * max_steering;
+        // oled显示开关
         if (rxBuf[8] == 0 && oled_knt[0] == 0) {
-            oled_flag[0] = (oled_flag[0] + 1) % 2;
-            oled_num[0] = oled_flag[0] ? &tim4_time_interval2 : &time_interval;
+            debug_mode = (debug_mode + 1) % 2;
             oled_knt[0] = 10;
         }
-        if (rxBuf[9] == 0 && oled_knt[1] == 0) {
-            oled_flag[1] = (oled_flag[1] + 1) % 3;
-            if (oled_flag[1] == 0) {
-                oled_num[4] = &MPU.pitch;
-            } else if (oled_flag[1] == 1) {
-                oled_num[4] = &MPU.roll;
-            } else if (oled_flag[1] == 2) {
-                oled_num[4] = &MPU.yaw;
+        // 退出程序
+        if (rxBuf[13] == 0) {
+            control_pad_send(0, 0, 0, 0, 0, 0, 0, 0);
+            while(1) {
+                delay_ms(1000);
             }
-            oled_knt[1] = 10;
-        }
-        if (rxBuf[10] == 0 && oled_knt[2] == 0) {
-            oled_flag[2] = (oled_flag[2] + 1) % 2;
-            oled_num[1] = oled_flag[2] ? &shaft_velocity_M1 : &shaft_angle_M1;
-            oled_num[5] = oled_flag[2] ? &shaft_velocity_M2 : &shaft_angle_M2;
-            oled_knt[2] = 10;
         }
         for (int i = 0; i < 6; i++) {
             if (oled_knt[i]) {

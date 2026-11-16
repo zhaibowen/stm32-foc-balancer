@@ -5,6 +5,17 @@
 unsigned long time_cntr = 0;
 unsigned long ulong_max_value = 4294967295;
 
+#define DWT_CTRL      (*(volatile uint32_t *)0xE0001000)
+#define DWT_CYCCNT    (*(volatile uint32_t *)0xE0001004)
+#define DEMCR         (*(volatile uint32_t *)0xE000EDFC)
+
+void DWT_Init(void)
+{
+    DEMCR |= (1UL << 24);      // 使能内核调试跟踪模块
+    DWT_CYCCNT = 0;            // 清零计数器
+    DWT_CTRL |= (1UL << 0);    // 启动周期计数
+}
+
 /***************************************************************************/
 void TIM2_PWM_Init(uint16_t PWM_Period) {
 	GPIO_InitTypeDef GPIO_InitStructure;
@@ -106,4 +117,11 @@ void TIM4_IRQHandler(void)
 		time_cntr++;
 	}
 	TIM_ClearITPendingBit(TIM4,TIM_IT_Update);
+}
+
+float get_time_interval(uint32_t *timestamp_prev) {
+    uint32_t timestamp_cur = DWT_CYCCNT;
+    uint32_t time_interval = timestamp_cur - *timestamp_prev;
+    *timestamp_prev = timestamp_cur;
+    return time_interval * 1.388889e-8;
 }

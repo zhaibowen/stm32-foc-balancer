@@ -87,29 +87,6 @@ void TIM3_PWM_Init(uint16_t PWM_Period) {
 	TIM_Cmd(TIM3,ENABLE);
 }
 
-void TIM1_1kHz_Init(void)
-{
-    TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
-    NVIC_InitTypeDef NVIC_InitStructure;
-    
-    RCC_APB2PeriphClockCmd(RCC_APB2Periph_TIM1, ENABLE);
-    
-    NVIC_InitStructure.NVIC_IRQChannel = TIM1_UP_IRQn; 
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1; // 设置抢占优先级，根据实际需求调整
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 1;        // 设置子优先级，根据实际需求调整
-    NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_Init(&NVIC_InitStructure); 
-    
-    TIM_TimeBaseInitStructure.TIM_Prescaler = 72 - 1;
-    TIM_TimeBaseInitStructure.TIM_Period = 1000 - 1; 
-    TIM_TimeBaseInitStructure.TIM_CounterMode = TIM_CounterMode_Up; // 向上计数模式
-    TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;     // 时钟分频因子，用于数字滤波器，通常设为 DIV1
-    TIM_TimeBaseInitStructure.TIM_RepetitionCounter = 0;            // 高级定时器特有，重复计数器，设为0表示每次溢出都产生中断
-    TIM_TimeBaseInit(TIM1, &TIM_TimeBaseInitStructure);
-    TIM_ITConfig(TIM1, TIM_IT_Update, ENABLE);
-    TIM_Cmd(TIM1, ENABLE);
-}
-
 void TIM4_1kHz_Init(void)
 {
 	TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure;
@@ -131,7 +108,7 @@ void TIM4_1kHz_Init(void)
 
 	// 最后配置NVIC，明确设置优先级，避免随机抢占
 	NVIC_InitStructure.NVIC_IRQChannel=TIM4_IRQn;
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2; // 设为比TIM1低的优先级
+	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 2;
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority = 2;
 	NVIC_InitStructure.NVIC_IRQChannelCmd=ENABLE;
 	NVIC_Init(&NVIC_InitStructure); 

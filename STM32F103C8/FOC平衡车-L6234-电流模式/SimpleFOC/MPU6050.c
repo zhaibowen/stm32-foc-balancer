@@ -209,6 +209,7 @@ void MPU6050_Init(MPU6050_TypeDef* MPU, I2C_TypeDef* I2Cx) {
    	MPU->gyroCoef = 0.98;
 	MPU->angleY = 0;
 	MPU->preInterval = 0;
+    MPU->timestamp_prev = 0;
 	MPU->gyroYoffset = 0.027;
 	MPU->i2c = I2Cx;
 }
@@ -250,15 +251,16 @@ void MPU6050_Update(MPU6050_TypeDef* MPU) {
 	MPU->rawGyroY = (mpu_data[10] << 8) | mpu_data[11];
 	// printf("2: %d, %d, %d, %d, \r\n", MPU->rawAccX, MPU->rawAccY, MPU->rawAccZ, MPU->rawGyroY);
 
-	unsigned long now_us = time_cntr;
-	float interval;
-	if (now_us < MPU->preInterval) {
-		interval = (ulong_max_value - MPU->preInterval + now_us) * 1e-5;
-	} else {
-		interval = (now_us - MPU->preInterval) * 1e-5;
-	}
-	if(interval <= 0 || interval > 0.5) interval = 1e-3;
-	MPU->preInterval = now_us;
+    float interval = get_time_interval(&MPU->timestamp_prev);
+	// unsigned long now_us = time_cntr;
+	// float interval;
+	// if (now_us < MPU->preInterval) {
+	// 	interval = (ulong_max_value - MPU->preInterval + now_us) * 1e-5;
+	// } else {
+	// 	interval = (now_us - MPU->preInterval) * 1e-5;
+	// }
+	// if(interval <= 0 || interval > 0.5) interval = 1e-3;
+	// MPU->preInterval = now_us;
 
 	float accX = MPU->rawAccX * MPU->accel_config;
 	float accY = MPU->rawAccY * MPU->accel_config;
@@ -267,42 +269,4 @@ void MPU6050_Update(MPU6050_TypeDef* MPU) {
 	MPU->angleAccY = _atan2(accX, sign * _sqrtApprox(accZ * accZ + accY * accY));
 	MPU->gyroY = ((float)MPU->rawGyroY) * MPU->gyro_config - MPU->gyroYoffset;
 	MPU->angleY = (MPU->gyroCoef * (MPU->angleY + MPU->gyroY * interval)) + (MPU->accCoef * MPU->angleAccY);
-}
-
-void MPU6050_Update2(MPU6050_TypeDef* MPU) {
-	uint8_t DataH, DataL;								//定义数据高8位和低8位的变量
-	
-	DataH = MPU6050_ReadReg(MPU6050_ACCEL_XOUT_H, MPU->i2c);		//读取加速度计X轴的高8位数据
-	DataL = MPU6050_ReadReg(MPU6050_ACCEL_XOUT_L, MPU->i2c);		//读取加速度计X轴的低8位数据
-	MPU->rawAccX = (DataH << 8) | DataL;						//数据拼接，通过输出参数返回
-	
-	DataH = MPU6050_ReadReg(MPU6050_ACCEL_YOUT_H, MPU->i2c);		//读取加速度计Y轴的高8位数据
-	DataL = MPU6050_ReadReg(MPU6050_ACCEL_YOUT_L, MPU->i2c);		//读取加速度计Y轴的低8位数据
-	MPU->rawAccY = (DataH << 8) | DataL;						//数据拼接，通过输出参数返回
-	
-	DataH = MPU6050_ReadReg(MPU6050_ACCEL_ZOUT_H, MPU->i2c);		//读取加速度计Z轴的高8位数据
-	DataL = MPU6050_ReadReg(MPU6050_ACCEL_ZOUT_L, MPU->i2c);		//读取加速度计Z轴的低8位数据
-	MPU->rawAccZ = (DataH << 8) | DataL;						//数据拼接，通过输出参数返回
-	
-	DataH = MPU6050_ReadReg(MPU6050_GYRO_YOUT_H, MPU->i2c);		//读取陀螺仪Y轴的高8位数据
-	DataL = MPU6050_ReadReg(MPU6050_GYRO_YOUT_L, MPU->i2c);		//读取陀螺仪Y轴的低8位数据
-	MPU->rawGyroY = (DataH << 8) | DataL;						//数据拼接，通过输出参数返回
-
-	unsigned long now_us = time_cntr;
-	float interval;
-	if (now_us < MPU->preInterval) {
-		interval = (ulong_max_value - MPU->preInterval + now_us) * 1e-5;
-	} else {
-		interval = (now_us - MPU->preInterval) * 1e-5;
-	}
-	if(interval <= 0 || interval > 0.5) interval = 1e-3;
-	MPU->preInterval = now_us;
-
-	float accX = MPU->rawAccX * MPU->accel_config;
-	float accY = MPU->rawAccY * MPU->accel_config;
-	float accZ = MPU->rawAccZ * MPU->accel_config;
-	float angleAccY = -_atan2(accX, sqrt(accZ * accZ + accY * accY));
-	float gyroY = ((float)MPU->rawGyroY) * MPU->gyro_config - MPU->gyroYoffset;
-
-	MPU->angleY = (MPU->gyroCoef * (MPU->angleY + gyroY * interval)) + (MPU->accCoef * angleAccY);
 }

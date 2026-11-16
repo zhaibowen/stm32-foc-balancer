@@ -236,7 +236,8 @@ float getAngle(ENCODER_TypeDef* Coderx) {
 
 // Shaft velocity calculation
 float getVelocity(ENCODER_TypeDef* Coderx, float shaft_angle) {
-	float vel = (shaft_angle - Coderx->angle_prev) * 1000; // 1KHz
+    float time_interval = get_time_interval(&Coderx->timestamp_prev);
+	float vel = (shaft_angle - Coderx->angle_prev) / time_interval;
 	Coderx->angle_prev = shaft_angle;
 	return vel;
 }

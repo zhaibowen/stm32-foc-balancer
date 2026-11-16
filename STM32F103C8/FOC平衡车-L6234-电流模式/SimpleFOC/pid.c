@@ -17,17 +17,18 @@ void PID_Init(PIDController* PIDx, float P, float I, float D, float ramp, float 
 
 // PID 控制器函数
 float getPID(PIDController* PIDx, float error){
-	unsigned long now_us;
-	float Ts;
+    float Ts = get_time_interval(&PIDx->timestamp_prev);
+	// unsigned long now_us;
+	// float Ts;
 
-	now_us = time_cntr;
-	if (now_us < PIDx->time_prev) {
-		Ts = (ulong_max_value - PIDx->time_prev + now_us) * 1e-5;
-	} else {
-		Ts = (now_us - PIDx->time_prev) * 1e-5;
-	}
-	if(Ts == 0 || Ts > 0.5) Ts = 1e-3;
-    PIDx->time_prev = now_us;
+	// now_us = time_cntr;
+	// if (now_us < PIDx->time_prev) {
+	// 	Ts = (ulong_max_value - PIDx->time_prev + now_us) * 1e-5;
+	// } else {
+	// 	Ts = (now_us - PIDx->time_prev) * 1e-5;
+	// }
+	// if(Ts == 0 || Ts > 0.5) Ts = 1e-3;
+    // PIDx->time_prev = now_us;
 
     // P环
     float proportional = PIDx->P * error;
@@ -35,10 +36,10 @@ float getPID(PIDController* PIDx, float error){
     float integral = PIDx->integral_prev + PIDx->I * Ts * 0.5f * (error + PIDx->error_prev);
     integral = _constrain(integral, -PIDx->limit, PIDx->limit);
     // D环（微分环节）
-    float derivative = PIDx->D * (error - PIDx->error_prev) / Ts;
+    // float derivative = PIDx->D * (error - PIDx->error_prev) / time_interval;
 
     // 将P,I,D三环的计算值加起来
-    float output = proportional + integral + derivative;
+    float output = proportional + integral;
     output = _constrain(output, -PIDx->limit, PIDx->limit);
 
     if(PIDx->output_ramp > 0) {

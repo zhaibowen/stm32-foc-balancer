@@ -13,6 +13,8 @@ typedef struct
     float offset_ib;
 	float ia;
 	float ib;
+	float iq;
+	float id;
     uint8_t number;
 } CurrentSensor;
 

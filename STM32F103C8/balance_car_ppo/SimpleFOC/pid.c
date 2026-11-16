@@ -1,8 +1,9 @@
 #include "PID.h"
+#include "foc_utils.h"
 
 void PI_Init(PIController* PIx, float Kp, float Ki, float limit) {
     PIx->Kp = Kp;
-    PIx->Ki = Ki * 0.001f; // 固定周期，预乘时间
+    PIx->Ki = Ki;
     PIx->limit = limit;
     PIx->proportional = 0;
     PIx->integral = 0;
@@ -10,9 +11,10 @@ void PI_Init(PIController* PIx, float Kp, float Ki, float limit) {
 
 // PI 控制器函数
 float getPI(PIController* PIx, float error){
+    float output;
     PIx->proportional = PIx->Kp * error;
     PIx->integral += PIx->Ki * error;
-    float output = PIx->proportional + PIx->integral;
+    output = PIx->proportional + PIx->integral;
 
     if (output > PIx->limit) {
         output = PIx->limit;

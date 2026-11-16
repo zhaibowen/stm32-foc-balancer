@@ -23,6 +23,6 @@ void Motor_enable(Motor* Motorx);
 void Motor_disable(Motor* Motorx);
 float electricalAngle(Motor* Motorx, float shaft_angle);
 void setPhaseVoltage(Motor* Motorx, float Uq, float angle_el);
-float cal_Iq_Id(float current_a,float current_b,float angle_el);
+void cal_Iq_Id(CurrentSensor* CS,float angle_el);
 
 #endif

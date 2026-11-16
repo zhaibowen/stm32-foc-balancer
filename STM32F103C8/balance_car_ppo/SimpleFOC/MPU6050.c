@@ -112,15 +112,14 @@ void i2c_ReadMulti(uint8_t RegAddress, I2C_TypeDef* I2Cx, int n, unsigned char* 
 void MPU6050_Init(MPU6050_TypeDef* MPU, I2C_TypeDef* I2Cx) {
 	MPU6050_WriteReg(MPU6050_PWR_MGMT_1, 0x01, I2Cx);				//电源管理寄存器1，取消睡眠模式，选择时钟源为X轴陀螺仪
 	MPU6050_WriteReg(MPU6050_PWR_MGMT_2, 0x00, I2Cx);				//电源管理寄存器2，保持默认值0，所有轴均不待机
-	MPU6050_WriteReg(MPU6050_SMPLRT_DIV, 0x00, I2Cx);				//采样率分频寄存器，配置采样率，采样频率1KHz
-	MPU6050_WriteReg(MPU6050_CONFIG, 0x02, I2Cx);					//配置寄存器，配置DLPF，延迟3ms
+	MPU6050_WriteReg(MPU6050_SMPLRT_DIV, 0x00, I2Cx);				//采样率分频寄存器，配置采样率
+	MPU6050_WriteReg(MPU6050_CONFIG, 0x02, I2Cx);					//配置寄存器，配置DLPF
 	MPU6050_WriteReg(MPU6050_GYRO_CONFIG, 0x10, I2Cx);			//陀螺仪配置寄存器，±1000°/s
 	MPU6050_WriteReg(MPU6050_ACCEL_CONFIG, 0x00, I2Cx);			//加速度计配置寄存器，±2g
 	
 	MPU->gyro_config = 1.0 / (32768.0 / 1000 * 180.0 / _PI);
 	MPU->accel_config = 1.0 / (32768.0 / 2);
-	MPU->alpha = 0.98;
-	MPU->timestamp_prev = 0;
+	MPU->alpha = 0.9;
 	MPU->gyroXoffset = -0.0340;
 	MPU->gyroYoffset = 0.0303;
 	MPU->gyroZoffset = 0.0368;
@@ -196,6 +195,10 @@ void gravity_projection(MPU6050_TypeDef* sensor) {
     sensor->GravX = sin(pitch);
     sensor->GravY = -sin(roll) * cos(pitch);
     sensor->GravZ = -cos(roll) * cos(pitch);
+
+    // 对齐urdf坐标系，前右上，逆时针为正
+    sensor->GravX *= -1;
+    sensor->GyroY *= -1;
 }
 
 void MPU6050_Update(MPU6050_TypeDef* MPU) {
@@ -213,13 +216,5 @@ void MPU6050_Update(MPU6050_TypeDef* MPU) {
 	MPU->GyroX = -(((float)MPU->rawGyroX) * MPU->gyro_config - MPU->gyroXoffset);
 	MPU->GyroY = -(((float)MPU->rawGyroY) * MPU->gyro_config - MPU->gyroYoffset);
 	MPU->GyroZ = -(((float)MPU->rawGyroZ) * MPU->gyro_config - MPU->gyroZoffset);
-
-    float time_interval = get_time_interval(&MPU->timestamp_prev);
-    complementary_filtering(MPU, time_interval);
-    gravity_projection(MPU);
-    
-    // 对齐urdf坐标系，前右上，逆时针为正
-    MPU->GravX *= -1;
-    MPU->GyroY *= -1;
 }
 

@@ -102,8 +102,54 @@ unsigned short I2C_getRawCount(I2C_TypeDef* I2Cx)
 	return ((dh<<8)+dl);
 }
 
+uint8_t AS5600_WriteReg(I2C_TypeDef* I2Cx, uint8_t reg, uint8_t data)
+{
+    uint32_t Timeout;
+    unsigned short temp;
+
+    Timeout = 0xFFFF;
+    I2Cx->CR1 |= 0x0100;
+    while ((I2Cx->SR1 & 0x0001) != 0x0001) {
+        if (Timeout-- == 0) return 0;
+    }
+    I2Cx->DR = AS5600_Address << 1;
+    Timeout = 0xFFFF;
+    while ((I2Cx->SR1 & 0x0002) != 0x0002) {
+        if (Timeout-- == 0) return 0;
+    }
+    temp = I2Cx->SR2;               /* 清ADDR */
+
+    /* 写寄存器地址 */
+    I2Cx->DR = reg;
+    Timeout = 0xFFFF;
+    while ((I2Cx->SR1 & 0x0004) != 0x0004) {
+        if (Timeout-- == 0) return 0;
+    }
+
+    /* 写数据 */
+    I2Cx->DR = data;
+    Timeout = 0xFFFF;
+    while ((I2Cx->SR1 & 0x0004) != 0x0004) {
+        if (Timeout-- == 0) return 0;
+    }
+
+    /* STOP + 等待硬件清除STOP位 */
+    __disable_irq();
+    I2C_GenerateSTOP(I2Cx, ENABLE);
+    __enable_irq();
+
+    Timeout = 0xFFFF;
+    while ((I2Cx->CR1 & 0x0200) == 0x0200) {   /* 等STOP硬件清除 */
+        if (Timeout-- == 0) return 0;
+    }
+
+    temp++;  //useless,otherwise warning
+    return 0;
+}
+
 void MagneticSensor_Init(ENCODER_TypeDef* Coderx, uint8_t number, long cpr, I2C_TypeDef* i2c)
 {
+    // AS5600_WriteReg(i2c, 0x07, 0x02);  // 4x慢速滤波，延迟0.55ms，噪声0.03度
 	Coderx->number = number;
 	Coderx->cpr=cpr;
 	Coderx->full_rotation_offset = 0;
@@ -129,13 +175,15 @@ float getVelocity(ENCODER_TypeDef* Coderx)
 	unsigned long now_us;
 	float Ts, angle_c, vel;
 
-	now_us = time_cntr;
-	if (now_us < Coderx->velocity_calc_timestamp) {
-		Ts = (ulong_max_value - Coderx->velocity_calc_timestamp + now_us) * 1e-5;
-	} else {
-		Ts = (now_us - Coderx->velocity_calc_timestamp) * 1e-5;
-	}
-	if(Ts == 0 || Ts > 0.5) Ts = 1e-3;
+    Ts = get_time_interval(&Coderx->timestamp_prev);
+
+	// now_us = time_cntr;
+	// if (now_us < Coderx->velocity_calc_timestamp) {
+	// 	Ts = (ulong_max_value - Coderx->velocity_calc_timestamp + now_us) * 1e-5;
+	// } else {
+	// 	Ts = (now_us - Coderx->velocity_calc_timestamp) * 1e-5;
+	// }
+	// if(Ts == 0 || Ts > 0.5) Ts = 1e-3;
 
 	angle_c = getAngle(Coderx);
 	vel = (angle_c - Coderx->angle_vel_prev) / Ts;

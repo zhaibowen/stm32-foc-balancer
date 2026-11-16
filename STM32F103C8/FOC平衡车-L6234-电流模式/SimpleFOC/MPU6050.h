@@ -9,6 +9,7 @@ typedef struct
 	float gyroYoffset;
   	float angleY, gyroY, angleAccY;
   	unsigned long preInterval;
+    uint32_t timestamp_prev;
 	I2C_TypeDef* i2c;
 } MPU6050_TypeDef;
 

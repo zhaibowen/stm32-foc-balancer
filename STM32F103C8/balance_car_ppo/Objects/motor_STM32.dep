@@ -699,7 +699,7 @@ I (.\lib\inc\stm32f10x_spi.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_tim.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_usart.h)(0x688C8B2D)
 I (.\lib\inc\misc.h)(0x688C8B2D)
-F (.\Hardware\timer.c)(0x6AF13576)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\timer.o --omf_browse .\objects\timer.crf --depend .\objects\timer.d)
+F (.\Hardware\timer.c)(0x6AFAE279)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\timer.o --omf_browse .\objects\timer.crf --depend .\objects\timer.d)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
 I (.\startup\core_cm3.h)(0x688C8B2D)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -728,7 +728,7 @@ I (.\lib\inc\stm32f10x_tim.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_usart.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_wwdg.h)(0x688C8B2D)
 I (.\lib\inc\misc.h)(0x688C8B2D)
-I (Hardware\timer.h)(0x6AF13590)
+I (Hardware\timer.h)(0x6AFAE0D1)
 F (.\Hardware\delay.c)(0x688C8B2C)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\delay.o --omf_browse .\objects\delay.crf --depend .\objects\delay.d)
 I (Hardware\delay.h)(0x688C8B2C)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
@@ -921,10 +921,10 @@ I (.\Hardware\usart.h)(0x688C8B2C)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
 I (.\Hardware\delay.h)(0x688C8B2C)
 I (SimpleFOC\BLDCMotor.h)(0x6AF30FC7)
-I (SimpleFOC\MagneticSensor.h)(0x6AF17438)
+I (SimpleFOC\MagneticSensor.h)(0x6AF4696D)
 I (SimpleFOC\CurrentSensor.h)(0x6AF3D2AC)
 I (.\Hardware\NRF24L01.h)(0x688C8B2C)
-F (.\SimpleFOC\MagneticSensor.c)(0x6AF3CCC7)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\magneticsensor.o --omf_browse .\objects\magneticsensor.crf --depend .\objects\magneticsensor.d)
+F (.\SimpleFOC\MagneticSensor.c)(0x6AF5C39E)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\magneticsensor.o --omf_browse .\objects\magneticsensor.crf --depend .\objects\magneticsensor.d)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
 I (.\startup\core_cm3.h)(0x688C8B2D)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -954,12 +954,12 @@ I (.\lib\inc\stm32f10x_usart.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_wwdg.h)(0x688C8B2D)
 I (.\lib\inc\misc.h)(0x688C8B2D)
 I (.\Hardware\delay.h)(0x688C8B2C)
-I (.\Hardware\timer.h)(0x6AF13590)
+I (.\Hardware\timer.h)(0x6AFAE0D1)
 I (SimpleFOC\foc_utils.h)(0x6AED2730)
 I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (.\Hardware\usart.h)(0x688C8B2C)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
-I (SimpleFOC\MagneticSensor.h)(0x6AF17438)
+I (SimpleFOC\MagneticSensor.h)(0x6AF4696D)
 F (.\SimpleFOC\lowpass_filter.c)(0x6AEBEFCA)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\lowpass_filter.o --omf_browse .\objects\lowpass_filter.crf --depend .\objects\lowpass_filter.d)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
 I (.\startup\core_cm3.h)(0x688C8B2D)
@@ -990,9 +990,11 @@ I (.\lib\inc\stm32f10x_usart.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_wwdg.h)(0x688C8B2D)
 I (.\lib\inc\misc.h)(0x688C8B2D)
 I (SimpleFOC\lowpass_filter.h)(0x6AEBEFC2)
-I (.\Hardware\timer.h)(0x6AF13590)
-F (.\SimpleFOC\pid.c)(0x6AEDB2CF)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\pid.o --omf_browse .\objects\pid.crf --depend .\objects\pid.d)
-I (SimpleFOC\PID.h)(0x6AEDB22A)
+I (.\Hardware\timer.h)(0x6AFAE0D1)
+F (.\SimpleFOC\pid.c)(0x6AF90D32)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\pid.o --omf_browse .\objects\pid.crf --depend .\objects\pid.d)
+I (SimpleFOC\PID.h)(0x6AF90D41)
+I (SimpleFOC\foc_utils.h)(0x6AED2730)
+I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
 F (.\SimpleFOC\CurrentSensor.c)(0x6AF3D2BD)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\currentsensor.o --omf_browse .\objects\currentsensor.crf --depend .\objects\currentsensor.d)
 I (SimpleFOC\CurrentSensor.h)(0x6AF3D2AC)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
@@ -1029,7 +1031,7 @@ I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
 I (.\Hardware\adc.h)(0x688C8B2C)
 I (SimpleFOC\foc_utils.h)(0x6AED2730)
 I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
-F (.\SimpleFOC\MPU6050.c)(0x6AF17843)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\mpu6050.o --omf_browse .\objects\mpu6050.crf --depend .\objects\mpu6050.d)
+F (.\SimpleFOC\MPU6050.c)(0x6AF9AD2B)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\mpu6050.o --omf_browse .\objects\mpu6050.crf --depend .\objects\mpu6050.d)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
 I (.\startup\core_cm3.h)(0x688C8B2D)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -1059,8 +1061,8 @@ I (.\lib\inc\stm32f10x_usart.h)(0x688C8B2D)
 I (.\lib\inc\stm32f10x_wwdg.h)(0x688C8B2D)
 I (.\lib\inc\misc.h)(0x688C8B2D)
 I (SimpleFOC\MPU6050_Reg.h)(0x688C8B2D)
-I (SimpleFOC\MPU6050.h)(0x6AF135AD)
-I (.\Hardware\timer.h)(0x6AF13590)
+I (SimpleFOC\MPU6050.h)(0x6AF9A318)
+I (.\Hardware\timer.h)(0x6AFAE0D1)
 I (.\Hardware\delay.h)(0x688C8B2C)
 I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (SimpleFOC\foc_utils.h)(0x6AED2730)
@@ -1070,7 +1072,7 @@ F (.\SimpleFOC\policy.c)(0x6AE3FB1E)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICRO
 I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (SimpleFOC\policy.h)(0x6AE3FAC2)
 I (SimpleFOC\model_weights.h)(0x6AE3410C)
-F (.\user\main.c)(0x6AF3D939)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
+F (.\user\main.c)(0x6AFAF669)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
 I (.\startup\stm32f10x.h)(0x688C8B2D)
 I (.\startup\core_cm3.h)(0x688C8B2D)
 I (D:\Keil_v5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -1104,17 +1106,17 @@ I (D:\Keil_v5\ARM\ARMCC\include\stdlib.h)(0x57F606B8)
 I (.\Hardware\usart.h)(0x688C8B2C)
 I (D:\Keil_v5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
 I (.\Hardware\delay.h)(0x688C8B2C)
-I (.\Hardware\timer.h)(0x6AF13590)
+I (.\Hardware\timer.h)(0x6AFAE0D1)
 I (.\Hardware\iic.h)(0x688C8B2C)
 I (.\SimpleFOC\lowpass_filter.h)(0x6AEBEFC2)
-I (.\SimpleFOC\PID.h)(0x6AEDB22A)
+I (.\SimpleFOC\PID.h)(0x6AF90D41)
 I (.\SimpleFOC\policy.h)(0x6AE3FAC2)
 I (.\SimpleFOC\foc_utils.h)(0x6AED2730)
 I (D:\Keil_v5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (.\SimpleFOC\BLDCmotor.h)(0x6AF30FC7)
-I (.\SimpleFOC\MagneticSensor.h)(0x6AF17438)
+I (.\SimpleFOC\MagneticSensor.h)(0x6AF4696D)
 I (.\SimpleFOC\CurrentSensor.h)(0x6AF3D2AC)
-I (.\SimpleFOC\MPU6050.h)(0x6AF135AD)
+I (.\SimpleFOC\MPU6050.h)(0x6AF9A318)
 I (.\Hardware\NRF24L01.h)(0x688C8B2C)
 F (.\user\stm32f10x_it.c)(0x688C8B2D)(--c99 -c --cpu Cortex-M3 -D__EVAL -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\lib\inc -I .\startup -I .\Hardware -I .\SimpleFOC -I .\user-ID:\Git-Project\stm32-foc-balancer\STM32F103C8\balance_car_ppo\RTE\_STM32-ID:\Keil_v5\ARM\PACK\Keil\STM32F1xx_DFP\2.1.0\Device\Include-ID:\Keil_v5\ARM\CMSIS\Include-D__UVISION_VERSION="522" -DSTM32F10X_MD -DUSE_STDPERIPH_DRIVER -DSTM32F10X_MD-o .\objects\stm32f10x_it.o --omf_browse .\objects\stm32f10x_it.crf --depend .\objects\stm32f10x_it.d)
 I (user\stm32f10x_it.h)(0x688C8B2D)
